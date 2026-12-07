@@ -94,11 +94,29 @@ def recent_keys(posts: list[dict]) -> list[str]:
 
 # ---- building ---------------------------------------------------------------------------------
 
+def format_order(rotation: list[str], done: list[dict], window: int = 20) -> list[str]:
+    """Formats best-first. Every sent post counts (test drafts too): the format furthest behind its
+    share of the rotation goes first, ties go to the one used least recently, and the format of the
+    last post goes last so the account never gets the same kind twice in a row."""
+    names = list(dict.fromkeys(rotation))
+    recent = [p.get("format") for p in done][-window:]
+    total = len(recent) + 1
+
+    def last_used(n: str) -> int:
+        return max((i for i, f in enumerate(recent) if f == n), default=-1)
+
+    def behind(n: str) -> float:
+        return rotation.count(n) / len(rotation) * total - recent.count(n)
+
+    order = sorted(names, key=lambda n: (-behind(n), last_used(n)))
+    if recent and len(order) > 1 and order[0] == recent[-1]:
+        order.append(order.pop(0))
+    return order
+
+
 def make_post(cfg: dict, posts: list[dict], seed: str, fmt: str | None = None, set_id: str | None = None):
     """The next format in the rotation (or `fmt`); a format that can't be made today is skipped."""
-    rotation = cfg["schedule"]["rotation"]
-    start = len([p for p in sent(posts) if not p.get("extra")])
-    order = [fmt] if fmt else [rotation[(start + i) % len(rotation)] for i in range(len(rotation))]
+    order = [fmt] if fmt else format_order(cfg["schedule"]["rotation"], sent(posts))
     rng = random.Random(seed)
     last = None
     for name in dict.fromkeys(order):

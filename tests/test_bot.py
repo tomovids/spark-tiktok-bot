@@ -71,3 +71,17 @@ def test_money():
     assert render.money(4180.69) == "$4,181"
     assert render.money(62.36) == "$62.36"
     assert render.money(None) == "n/a"
+
+
+def test_format_order_counts_test_drafts_and_never_repeats():
+    from spark.__main__ import format_order
+    rot = ["binder", "top20", "watch", "binder", "top20"]
+    done = [{"format": f, "extra": True} for f in ["top20", "binder", "binder"]]
+    assert format_order(rot, done)[0] == "watch"
+    seq = []
+    for _ in range(25):
+        nxt = format_order(rot, done)[0]
+        assert not done or nxt != done[-1]["format"]
+        done.append({"format": nxt})
+        seq.append(nxt)
+    assert seq.count("binder") == seq.count("top20") == 10 and seq.count("watch") == 5
