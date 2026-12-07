@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#7A55F0"/><stop offset=".45" stop-color="#6741D9"/><stop offset="1" stop-color="#18152B"/></radialGradient>
+<linearGradient id="sp" x1="260" y1="230" x2="770" y2="790" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F1FFB0"/><stop offset=".5" stop-color="#D4F94B"/><stop offset="1" stop-color="#B2D923"/></linearGradient>
+<linearGradient id="cd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAF9FF" stop-opacity=".30"/><stop offset="1" stop-color="#B9A5FA" stop-opacity=".06"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g transform="rotate(-9 512 520)">
+ <path d="M338,166 H620 L720,266 V776 Q720,858 640,858 H338 Q258,858 258,776 V248 Q258,166 338,166 Z" fill="url(#cd)" stroke="#B9A5FA" stroke-opacity=".55" stroke-width="10" stroke-linejoin="round"/>
+</g>
+<path d="M512,214 Q541,478 810,512 Q541,546 512,810 Q483,546 214,512 Q483,478 512,214 Z" fill="#D4F94B" opacity=".55" filter="url(#glow)"/>
+<path d="M512,214 Q541,478 810,512 Q541,546 512,810 Q483,546 214,512 Q483,478 512,214 Z" fill="url(#sp)"/>
+<path d="M0,-52 Q7,-7 52,0 Q7,7 0,52 Q-7,7 -52,0 Q-7,-7 0,-52 Z" transform="translate(766 262)" fill="#FAF9FF"/>
+<path d="M0,-30 Q4,-4 30,0 Q4,4 0,30 Q-4,4 -30,0 Q-4,-4 0,-30 Z" transform="translate(272 760)" fill="#F2C66D"/>
+</svg>

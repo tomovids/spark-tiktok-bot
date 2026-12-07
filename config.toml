@@ -1,0 +1,27 @@
+# Spark TikTok slideshow bot. Completely separate from the Measy bot: its own repo, TikTok
+# account, login and schedule.
+
+[account]
+name = "Spark"
+handle = ""                      # the new TikTok account, e.g. "@sparktcg"
+
+[schedule]
+timezone = "Europe/London"
+post_times = ["12:00", "18:00"]
+build_ahead_minutes = 40
+# Formats in turn; a format that can't be made today (e.g. too few rising cards) is skipped.
+rotation = ["binder", "top20", "watch", "binder", "top20"]
+# Drafts before this day aren't made up.
+schedule_from = "2026-12-08"
+
+[promo]
+# The last slide of every post. Only claim what the app really does.
+lines = ["Scan any card.", "Know what it's worth."]
+features = ["Instant card ID", "Live market prices", "Track your collection's value"]
+cta = "Spark: TCG Card Scanner · link in bio"
+
+[tiktok]
+# Where GitHub Pages serves the slides (TikTok must have this address verified, see SETUP.md).
+pages_base_url = "https://tomovids.github.io/spark-tiktok-bot/"
+redirect_uri = "https://tomovids.github.io/spark-tiktok-bot/auth.html"
+scopes = ["user.info.basic", "video.upload"]

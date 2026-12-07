@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Spark">
+<defs>
+<linearGradient id="ac" x1="30" y1="8" x2="98" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B9A5FA"/><stop offset=".42" stop-color="#6741D9"/><stop offset="1" stop-color="#6741D9"/></linearGradient>
+<linearGradient id="as" x1="24" y1="20" x2="104" y2="104" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EEFFA6"/><stop offset=".5" stop-color="#D4F94B"/><stop offset="1" stop-color="#B6DC2A"/></linearGradient>
+</defs>
+<path d="M42,8 H84 L102,26 V104 Q102,120 86,120 H42 Q26,120 26,104 V24 Q26,8 42,8 Z" fill="url(#ac)"/>
+<path d="M42,13 H82 L97,28 V104 Q97,115 86,115 H42 Q31,115 31,104 V24 Q31,13 42,13 Z" fill="none" stroke="#FAF9FF" stroke-opacity=".28" stroke-width="2"/>
+<path d="M64,20 Q68,58 104,62 Q68,66 64,104 Q60,66 24,62 Q60,58 64,20 Z" fill="url(#as)"/>
+<path d="M0,-9 Q1.2,-1.2 9,0 Q1.2,1.2 0,9 Q-1.2,1.2 -9,0 Q-1.2,-1.2 0,-9 Z" transform="translate(95 100) scale(1.1)" fill="#FAF9FF" opacity=".9"/>
+</svg>

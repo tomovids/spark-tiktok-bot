@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="78%"><stop offset="0" stop-color="#7A4FF0"/><stop offset=".5" stop-color="#6741D9"/><stop offset="1" stop-color="#2A1670"/></radialGradient>
+<linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEFFA0"/><stop offset=".45" stop-color="#D4F94B"/><stop offset="1" stop-color="#A9D120"/></linearGradient>
+<linearGradient id="side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DBF1C"/><stop offset="1" stop-color="#6E8C10"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4B2AC2"/><stop offset=".55" stop-color="#2D1788"/><stop offset="1" stop-color="#3A1FA3"/></linearGradient>
+<linearGradient id="holo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF8AD8" stop-opacity="0"/><stop offset=".3" stop-color="#8FD6FF" stop-opacity=".85"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".7" stop-color="#C79BFF" stop-opacity=".8"/><stop offset="1" stop-color="#FF8AD8" stop-opacity="0"/></linearGradient>
+<linearGradient id="sp" x1="304" y1="262" x2="724" y2="790" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2FFB4"/><stop offset=".5" stop-color="#D4F94B"/><stop offset="1" stop-color="#B6DC2A"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+<clipPath id="inner"><rect x="296" y="224" width="432" height="592" rx="50"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g transform="rotate(-7 512 520)">
+ <rect x="252" y="186" width="560" height="720" rx="92" fill="#000" opacity=".35" filter="url(#glow)"/>
+ <rect x="244" y="176" width="560" height="720" rx="92" fill="url(#side)"/>
+ <rect x="232" y="160" width="560" height="720" rx="92" fill="url(#lime)"/>
+ <rect x="296" y="224" width="432" height="592" rx="50" fill="url(#face)"/>
+ <g clip-path="url(#inner)">
+  <g filter="url(#blur)" opacity=".9">
+   <rect x="230" y="318" width="580" height="70" fill="url(#holo)" transform="rotate(-32 512 353)"/>
+   <rect x="230" y="660" width="580" height="70" fill="url(#holo)" transform="rotate(-32 512 695)"/>
+  </g>
+ </g>
+ <path d="M512,262 Q530,486 724,520 Q530,554 512,790 Q494,554 304,520 Q494,486 512,262 Z" fill="#D4F94B" opacity=".5" filter="url(#glow)"/>
+ <path d="M512,262 Q530,486 724,520 Q530,554 512,790 Q494,554 304,520 Q494,486 512,262 Z" fill="url(#sp)"/>
+</g>
+</svg>
