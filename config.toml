@@ -18,8 +18,8 @@ schedule_from = "2026-12-08"
 [promo]
 # The last slide of every post. Only claim what the app really does.
 lines = ["Scan any card.", "Know what it's worth."]
-features = ["Instant card ID", "Live market prices", "Track your collection's value"]
-cta = "Spark: TCG Card Scanner · link in bio"
+features = ["Instant card ID", "Live market prices", "Track your collection"]
+cta = "Download Spark · link in bio"
 
 [tiktok]
 # Where GitHub Pages serves the slides (TikTok must have this address verified, see SETUP.md).

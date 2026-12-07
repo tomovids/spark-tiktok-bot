@@ -1,10 +1,10 @@
 """The slides each format is made of. Every function returns one finished 1080x1920 image."""
 from __future__ import annotations
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from . import render as R
-from .render import GOLD, INK, LILAC, LIME, VIOLET, W, WHITE
+from .render import DEEP, GOLD, INK, LILAC, LIME, VIOLET, W, WHITE
 from .tcg import Card
 
 
@@ -137,34 +137,120 @@ def grid(cards: list[Card], cols: int, title: str, subtitle: str, total_label: s
 
 # ---- the app promo (always the last slide) -----------------------------------------------------
 
-def promo(lines: list[str], features: list[str], cta: str, cards: list[Card]) -> Image.Image:
-    c = R.backdrop(None)
+def promo(lines: list[str], features: list[str], cta: str, cards: list[Card],
+          app_name: str = "Spark: TCG Card Scanner", subtitle: str = "Scan cards · See live prices",
+          kicker: str = "AVAILABLE ON THE APP STORE") -> Image.Image:
+    """The last slide: an iPhone scanning the post's top card, the features around it, and the app's
+    App Store listing (real icon, name and a GET button) so it reads as a real app you can download."""
+    hero = cards[0] if cards else None
+    art = R.card_image(hero) if hero else None
+    c = R.backdrop(art, blur=46, darkness=185)
     R.header(c)
     d = ImageDraw.Draw(c)
-    # a few cards floating behind the icon
-    imgs = [R.card_image(x) for x in cards[:2]]
-    if len(imgs) == 2:
-        R.paste_card(c, imgs[0], 70, 330, 300, angle=14, glow_color=VIOLET)
-        R.paste_card(c, imgs[1], 700, 330, 300, angle=-14, glow_color=VIOLET)
-    icon = R.logo("spark-app-icon-v2-1024", 460)
-    icon = R.rounded(icon, 100)
-    R.glow(c, (330, 330, 750, 750), LIME, radius=90, strength=90, corner=100)
-    R.shadow(c, (330, 330, 750, 790), radius=40, corner=100)
-    c.alpha_composite(icon, ((W - icon.width) // 2, 300))
-    d = ImageDraw.Draw(c)
-    y = 860
+    R.text(d, (W // 2, 292), kicker, 30, 800, fill=LIME, anchor="mm", spacing=4, max_width=860)
+    y = 362
     for i, line in enumerate(lines):
-        R.text(d, (W // 2, y), line, 78, 800, fill=LIME if i == len(lines) - 1 else WHITE, anchor="mm",
-               max_width=940)
-        y += 92
-    y += 40
-    for f in features:
-        R.panel(c, (130, y, 950, y + 92), radius=46, fill=(*INK, 200), border=(*LILAC, 80))
+        R.text(d, (W // 2, y), line, 70, 800, fill=WHITE if i < len(lines) - 1 else LILAC, anchor="mm",
+               max_width=900)
+        y += 80
+
+    # ---- the phone
+    px0, py0, pw, ph = 330, 500, 420, 850
+    px1, py1 = px0 + pw, py0 + ph
+    R.glow(c, (px0, py0, px1, py1), VIOLET, radius=110, strength=150, corner=70)
+    R.shadow(c, (px0, py0, px1, py1), radius=50, opacity=200, corner=70)
+    phone = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(phone)
+    pd.rounded_rectangle((0, 0, pw - 1, ph - 1), 66, fill=(16, 14, 24), outline=(92, 86, 120), width=4)
+    bez = 14
+    sw, sh = pw - 2 * bez, ph - 2 * bez
+    screen = Image.new("RGBA", (sw, sh), (*DEEP, 255))
+    if art:
+        screen.alpha_composite(R.cover_fill(art, (sw, sh)).filter(ImageFilter.GaussianBlur(22)).convert("RGBA"))
+        screen.alpha_composite(Image.new("RGBA", (sw, sh), (8, 6, 18, 150)))
+    sd = ImageDraw.Draw(screen)
+    # status bar + dynamic island
+    R.text(sd, (44, 34), "9:41", 22, 700, fill=WHITE, anchor="lm")
+    for i, h in enumerate((8, 12, 16, 20)):
+        sd.rounded_rectangle((sw - 104 + i * 9, 42 - h, sw - 98 + i * 9, 42), 2, fill=WHITE)
+    sd.rounded_rectangle((sw - 58, 26, sw - 22, 42), 5, outline=WHITE, width=2)
+    sd.rounded_rectangle((sw - 55, 29, sw - 32, 39), 3, fill=WHITE)
+    sd.rounded_rectangle((sw // 2 - 62, 16, sw // 2 + 62, 52), 18, fill=(0, 0, 0))
+    # app bar
+    mark = R.logo("spark-mark", 34)
+    screen.alpha_composite(mark, (30, 78))
+    R.text(sd, (30 + mark.width + 12, 95), "Scan", 30, 800, fill=WHITE, anchor="lm")
+    R.text(sd, (sw - 30, 95), "AUTO", 18, 800, fill=LIME, anchor="rm", spacing=2)
+    # the card in the viewfinder
+    if art:
+        cw = 250
+        card = R.rounded(R.fit_width(art, cw), 12)
+        cx, cy = (sw - cw) // 2, 140
+        screen.alpha_composite(card, (cx, cy))
+        ch = card.height
+        g, L = 14, 46                       # scan brackets
+        for (x, y, dx, dy) in ((cx - g, cy - g, 1, 1), (cx + cw + g, cy - g, -1, 1),
+                               (cx - g, cy + ch + g, 1, -1), (cx + cw + g, cy + ch + g, -1, -1)):
+            sd.line((x, y, x + dx * L, y), fill=LIME, width=6)
+            sd.line((x, y, x, y + dy * L), fill=LIME, width=6)
+        line_y = cy + int(ch * 0.62)
+        beam = Image.new("RGBA", (sw, 40), (0, 0, 0, 0))
+        ImageDraw.Draw(beam).rectangle((cx - 4, 18, cx + cw + 4, 22), fill=(*LIME, 255))
+        beam = beam.filter(ImageFilter.GaussianBlur(5))
+        screen.alpha_composite(beam, (0, line_y - 20))
+        sd = ImageDraw.Draw(screen)
+        sd.line((cx - 4, line_y, cx + cw + 4, line_y), fill=LIME, width=3)
+    # result sheet
+    top = sh - 300
+    sheet = Image.new("RGBA", (sw, sh - top), (0, 0, 0, 0))
+    ImageDraw.Draw(sheet).rounded_rectangle((0, 0, sw - 1, sh - top + 60), 34, fill=(*INK, 245),
+                                            outline=(*LILAC, 90), width=2)
+    screen.alpha_composite(sheet, (0, top))
+    sd = ImageDraw.Draw(screen)
+    sd.rounded_rectangle((sw // 2 - 34, top + 12, sw // 2 + 34, top + 18), 3, fill=(*LILAC, 140))
+    R.pill(sd, 30 + 64, top + 48, "MATCHED", size=16, pad=(14, 6))
+    if hero:
+        R.text(sd, (30, top + 96), hero.name, 34, 800, fill=WHITE, anchor="lm", max_width=sw - 60)
+        R.text(sd, (30, top + 134), f"{hero.set_name} · {hero.code}", 20, 500, fill=LILAC, anchor="lm",
+               max_width=sw - 60)
+        R.text(sd, (30, top + 182), "MARKET PRICE", 17, 800, fill=(*LILAC, 255), anchor="lm", spacing=2)
+        R.text(sd, (30, top + 228), R.money(hero.price), 50, 800, fill=LIME, anchor="lm")
+        if hero.trend30 is not None:
+            R.trend(sd, sw - 30, top + 228, hero.trend30, size=30, anchor="r")
+    sd.rounded_rectangle((sw // 2 - 70, sh - 18, sw // 2 + 70, sh - 12), 3, fill=WHITE)
+    phone.alpha_composite(R.rounded(screen, 54), (bez, bez))
+    c.alpha_composite(phone, (px0, py0))
+    d = ImageDraw.Draw(c)
+
+    # ---- feature callouts around the phone
+    spots = [("l", py0 + 140), ("r", py0 + 310), ("l", py0 + 470)]
+    for f, (side, fy) in zip(features, spots):
+        fnt = R.font(30, 700)
+        w = int(d.textlength(f, font=fnt)) + 100
+        x0 = max(70, px0 + 70 - w) if side == "l" else min(950 - w, px1 - 70)
+        R.shadow(c, (x0, fy, x0 + w, fy + 70), radius=18, opacity=150, offset=(0, 10), corner=35)
+        R.panel(c, (x0, fy, x0 + w, fy + 70), radius=35, fill=(*INK, 235), border=(*LIME, 150))
         d = ImageDraw.Draw(c)
-        star(d, 190, y + 46, 22, LIME)
-        R.text(d, (240, y + 46), f, 36, 600, fill=WHITE, anchor="lm", max_width=680)
-        y += 112
-    R.pill(d, W // 2, max(y + 30, 1460), cta, size=36, pad=(36, 18))
+        star(d, x0 + 40, fy + 35, 17, LIME)
+        R.text(d, (x0 + 70, fy + 35), f, 30, 700, fill=WHITE, anchor="lm")
+
+    # ---- App Store listing
+    ay0, ay1 = 1385, 1560
+    R.shadow(c, (90, ay0, 990 - 60, ay1), radius=30, opacity=170, offset=(0, 14), corner=40)
+    R.panel(c, (90, ay0, 930, ay1), radius=40, fill=(250, 249, 255, 250), border=(255, 255, 255, 255))
+    icon = R.rounded(R.logo("spark-app-icon-v2-1024", 132), 30)
+    c.alpha_composite(icon, (122, ay0 + 22))
+    d = ImageDraw.Draw(c)
+    tx = 122 + 132 + 26
+    R.text(d, (tx, ay0 + 52), app_name, 34, 800, fill=INK, anchor="lm", max_width=930 - tx - 30)
+    R.text(d, (tx, ay0 + 92), subtitle, 24, 500, fill=(110, 106, 130), anchor="lm", max_width=930 - tx - 190)
+    R.text(d, (tx, ay0 + 132), "App Store", 20, 700, fill=(0, 122, 255), anchor="lm")
+    gx1, gy = 900, ay0 + 112
+    f = R.font(30, 800)
+    gw = int(d.textlength("GET", font=f)) + 64
+    d.rounded_rectangle((gx1 - gw, gy - 27, gx1, gy + 27), 27, fill=(0, 122, 255))
+    R.text(d, (gx1 - gw // 2, gy), "GET", 30, 800, fill=(255, 255, 255), anchor="mm")
+    R.text(d, (W // 2 - 30, 1600), cta, 30, 700, fill=WHITE, anchor="mm", max_width=860)
     return c
 
 
