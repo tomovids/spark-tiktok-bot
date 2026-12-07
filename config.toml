@@ -4,6 +4,7 @@
 [account]
 name = "Spark"
 handle = "@sparktcgapp"
+display_name = "spark"   # the TikTok login is only saved if the account name contains this
 
 [schedule]
 timezone = "Europe/London"
