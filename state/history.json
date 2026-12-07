@@ -112,6 +112,35 @@
    "sent_at": "2026-12-07T20:39:53+00:00",
    "publish_id": "p_inbox_url~v2.7716664287040964630",
    "status": "SEND_TO_USER_INBOX"
+  },
+  {
+   "date": "2026-12-07",
+   "slot": null,
+   "name": "2026-12-07-204726",
+   "format": "watch",
+   "title": "10 Pokémon cards climbing fast right now",
+   "caption": "These 10 cards' prices are climbing fastest this week, from real sales data. Mega Lucario ex is up 85%. Are you buying or holding? 📈 (Not financial advice.)\n\n#pokemon #pokemoncards #pokemontcg #pokemoninvesting #pokemoncollector #spark",
+   "key": "watch",
+   "themes": [],
+   "extra": true,
+   "urls": [
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/01.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/02.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/03.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/04.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/05.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/06.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/07.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/08.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/09.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/10.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/11.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/12.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-07-204726/13.jpg"
+   ],
+   "sent_at": "2026-12-07T20:48:11+00:00",
+   "publish_id": "p_inbox_url~v2.7716666335417387030",
+   "status": "SEND_TO_USER_INBOX"
   }
  ]
 }
