@@ -53,7 +53,14 @@ git add state/tiktok_token.enc; git commit -m "TikTok login"; git push
 
 ## 5. Turn it on
 
-On GitHub: **Actions → Ticker → Run workflow**. From then on drafts land in the Spark account's
+The ticker is switched off until TikTok is connected. Switch it on and start it:
+
+```
+gh workflow enable ticker.yml -R tomovids/spark-tiktok-bot
+gh workflow run ticker.yml -R tomovids/spark-tiktok-bot
+```
+
+From then on drafts land in the Spark account's
 TikTok inbox at the times in `config.toml` (`post_times`), with a phone notification each time.
 Open the draft, add a trending sound and post.
 
