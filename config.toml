@@ -3,7 +3,7 @@
 
 [account]
 name = "Spark"
-handle = ""                      # the new TikTok account, e.g. "@sparktcg"
+handle = "@sparktcgapp"
 
 [schedule]
 timezone = "Europe/London"
@@ -23,5 +23,7 @@ cta = "Spark: TCG Card Scanner · link in bio"
 [tiktok]
 # Where GitHub Pages serves the slides (TikTok must have this address verified, see SETUP.md).
 pages_base_url = "https://tomovids.github.io/spark-tiktok-bot/"
-redirect_uri = "https://tomovids.github.io/spark-tiktok-bot/auth.html"
+# The login page of the TikTok developer app this bot uses (shared with the Measy bot's app, which
+# only shows the one-time code; the Spark login itself is saved only in this repo).
+redirect_uri = "https://tomovids.github.io/measy-tiktok-bot/auth.html"
 scopes = ["user.info.basic", "video.upload"]

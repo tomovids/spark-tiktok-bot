@@ -257,6 +257,32 @@ def cmd_authorize(args, cfg) -> int:
     return 0
 
 
+def cmd_connect(args, cfg) -> int:
+    """Finishes the TikTok login on GitHub (.github/workflows/connect.yml), where the app's keys are:
+    swaps the one-time code from the login page for the login and saves it encrypted."""
+    t = cfg["tiktok"]
+    tt = TikTok(secret("TIKTOK_CLIENT_KEY"), secret("TIKTOK_CLIENT_SECRET"))
+    login = tt.exchange_code(args.code, t["redirect_uri"])
+    name = ""
+    try:
+        name = tt.display_name(login["access_token"])
+    except TikTokError as e:
+        log(f"(Couldn't read the account name: {e})")
+    want = cfg["account"].get("display_name", "")
+    log(f"Connected as: {name or '(no name)'}")
+    if want and name and want.lower() not in name.lower():
+        log(f"That isn't {want}: not saved. Log in to TikTok as the Spark account and try again.")
+        return 1
+    tokens.save(login, secret("TOKEN_KEY"))
+    log("Saved the login (encrypted) to state/tiktok_token.enc.")
+    return 0
+
+
+def authorize_url(cfg: dict, client_key: str) -> str:
+    t = cfg["tiktok"]
+    return TikTok(client_key, "").authorize_url(t["redirect_uri"], t["scopes"], pysecrets.token_urlsafe(12))
+
+
 def cmd_sample(args, cfg) -> int:
     from PIL import Image
     post = make_post(cfg, load_history(), seed=args.seed or str(time.time()), fmt=args.format, set_id=args.set)
@@ -295,6 +321,8 @@ def main(argv=None) -> int:
     b.add_argument("--format", choices=list(formats.FORMATS))
     sub.add_parser("send")
     sub.add_parser("authorize")
+    cn = sub.add_parser("connect")
+    cn.add_argument("--code", required=True)
     sub.add_parser("newkey")
     st = sub.add_parser("status")
     st.add_argument("-n", type=int, default=20)
@@ -304,6 +332,7 @@ def main(argv=None) -> int:
         log(tokens.new_key())
         return 0
     return {"sample": cmd_sample, "build": cmd_build, "send": cmd_send, "authorize": cmd_authorize,
+            "connect": cmd_connect,
             "status": cmd_status}[args.cmd](args, cfg)
 
 
