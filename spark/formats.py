@@ -168,14 +168,17 @@ def _pages(cards: list[Card], rng: random.Random) -> list[tuple[str, str, list[C
 
 def binder(cfg: dict, rng: random.Random, recent: list[str], log=print) -> Post:
     cards = tcg.all_cards(log=log)
-    pages, used = [], set()
+    pages, used, artists = [], set(), 0
     for title, sub, pool in _pages(cards, rng):
         if f"binder:{title}" in recent[-40:]:
+            continue
+        if title.startswith("ART BY") and artists >= 2:       # keep the post varied
             continue
         budget = rng.random() < 0.5
         pick = _pick9(pool, rng, budget, used)
         if pick:
             used |= {c.id for c in pick}
+            artists += title.startswith("ART BY")
             pages.append((title, sub + (" · budget build" if budget else " · grail build"), pick))
         if len(pages) == 9:
             break
