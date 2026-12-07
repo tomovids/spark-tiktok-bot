@@ -53,6 +53,18 @@ def _promo(cfg: dict, cards: list[Card]) -> Image.Image:
     return S.promo(p["lines"], p["features"], p["cta"], cards)
 
 
+def _avoid(recent: list[str]) -> set[str]:
+    """Card ids shown in the last two weeks."""
+    return {k[5:] for k in recent if k.startswith("card:")}
+
+
+def _hook(rng: random.Random, recent: list[str], options: list[str]) -> str:
+    """A title for the post, never one of the last 12 titles the account got."""
+    used = [k[6:] for k in recent if k.startswith("title:")][-12:]
+    fresh = [o for o in options if o not in used]
+    return rng.choice(fresh or options)
+
+
 def _tag(s: str) -> str:
     return "#" + "".join(ch for ch in s.lower() if ch.isalnum())
 
@@ -66,8 +78,12 @@ def top20(cfg: dict, rng: random.Random, recent: list[str], log=print, set_id: s
     all_sets = tcg.sets()
     set_id_given = set_id is not None
     if set_id is None:
-        used = [k for k in recent if k.startswith("top20:")][-4:]      # the last 4 sets ranked
-        pool = [s for s in all_sets[-10:] if f"top20:{s['id']}" not in used and s["id"] not in skip]
+        ranked = [k for k in recent if k.startswith("top20:")]
+        newest = [s for s in all_sets[-14:] if s["id"] not in skip]
+        pool = [s for s in newest if f"top20:{s['id']}" not in ranked[-10:]]    # not in the last 10 top-20s
+        if not pool:            # everything was ranked lately: the one ranked longest ago
+            pool = sorted(newest, key=lambda s: max((i for i, k in enumerate(ranked) if k == f"top20:{s['id']}"),
+                                                    default=-1))[:1]
         if not pool:
             raise RuntimeError("no set left to rank")
         weights = [1 + i for i in range(len(pool))]                     # newer = more likely
@@ -94,7 +110,12 @@ def top20(cfg: dict, rng: random.Random, recent: list[str], log=print, set_id: s
     out.append(S.grid(top, 5, "THE FULL TOP 20", f"{data['name']} · ranked by market price",
                       f"ALL 20: {R.money(total)}", n - 1, n, date, art=top[0], ranks=True))
     out.append(_promo(cfg, top))
-    hook = f"Top 20 most expensive {data['name']} cards ({_month()})"
+    name = data["name"]
+    hook = _hook(rng, recent, [f"Top 20 most expensive {name} cards ({_month()})",
+                               f"The 20 most valuable {name} cards right now",
+                               f"{name}: the 20 cards worth the most ({_month()})",
+                               f"Ranking the 20 most expensive {name} cards",
+                               f"{name}'s 20 priciest cards, ranked"])
     caption = (f"The 20 most expensive {data['name']} cards right now, with today's market prices. "
                f"#1 is {top[0].name} at {R.money(top[0].price)}. Which one have you pulled? 👀\n\n"
                + _tags(_tag(data["name"]), "#pokemoncollector"))
@@ -117,36 +138,64 @@ DEX_THEMES = [
     ("CUTE OVERLOAD", "the cosiest cards in the hobby", [39, 35, 36, 173, 174, 175, 440, 113, 242, 700, 531, 1, 25, 133]),
     ("JOHTO JOURNEY", "Chikorita, Cyndaquil, Totodile & lines", [152, 153, 154, 155, 156, 157, 158, 159, 160]),
     ("SNORLAX & SLEEPY HEADS", "the laziest Pokémon on cards", [143, 446, 79, 80, 199, 52, 53, 174]),
+    ("HOENN STARTERS", "Treecko, Torchic, Mudkip & their lines", [252, 253, 254, 255, 256, 257, 258, 259, 260]),
+    ("SINNOH STARTERS", "Turtwig, Chimchar, Piplup & their lines", [387, 388, 389, 390, 391, 392, 393, 394, 395]),
+    ("UNOVA & KALOS STARTERS", "Snivy to Greninja", [495, 496, 497, 498, 499, 500, 501, 502, 503,
+                                                     650, 651, 652, 653, 654, 655, 656, 657, 658]),
+    ("ALOLA & GALAR STARTERS", "Rowlet to Cinderace", [722, 723, 724, 725, 726, 727, 728, 729, 730,
+                                                       810, 811, 812, 813, 814, 815, 816, 817, 818]),
+    ("PSEUDO-LEGENDARIES", "Tyranitar, Salamence, Metagross & co",
+     [147, 148, 149, 246, 247, 248, 371, 372, 373, 374, 375, 376, 443, 444, 445, 633, 634, 635,
+      704, 705, 706, 782, 783, 784, 885, 886, 887, 996, 997, 998]),
+    ("LEGENDARY BEASTS & TRIOS", "Raikou, Entei, Suicune & more",
+     [243, 244, 245, 382, 383, 384, 638, 639, 640, 641, 642, 645]),
+    ("LUCARIO & FIGHTERS", "Lucario, Machamp, Hitmonlee & friends",
+     [447, 448, 66, 67, 68, 106, 107, 237, 532, 533, 534, 619, 620, 701]),
+    ("GARDEVOIR & PSYCHIC GRACE", "Ralts, Gardevoir, Gallade & co", [280, 281, 282, 475, 576, 858, 655]),
+    ("FOSSIL MUSEUM", "Aerodactyl, Kabutops, Tyrantrum & more",
+     [138, 139, 140, 141, 142, 345, 346, 347, 348, 408, 409, 410, 411, 564, 565, 566, 567, 696, 697, 698, 699]),
+    ("SEA GIANTS", "Gyarados, Lapras, Milotic & ocean legends",
+     [129, 130, 131, 349, 350, 382, 223, 224, 226, 458, 456, 457, 170, 171, 320, 321]),
 ]
 TYPE_THEMES = [("Water", "OCEAN PAGE", "all-Water art cards"), ("Fire", "FIRE PAGE", "all-Fire art cards"),
                ("Grass", "FOREST PAGE", "all-Grass art cards"), ("Psychic", "PSYCHIC PAGE", "all-Psychic art cards"),
                ("Darkness", "DARK PAGE", "all-Darkness art cards"), ("Lightning", "ELECTRIC PAGE", "all-Lightning art cards")]
 
 
-def _pick9(cards: list[Card], rng: random.Random, budget: bool, used: set[str] = frozenset()) -> list[Card] | None:
-    """Nine art cards, one per Pokémon where possible: the cheapest versions for a budget page,
-    the best (priciest) for a grail page. No card already on another page of the post."""
+def _pick9(cards: list[Card], rng: random.Random, budget: bool, used: set[str] = frozenset(),
+           avoid: set[str] = frozenset()) -> list[Card] | None:
+    """Nine art cards, one per Pokémon: drawn at random from the cheapest versions for a budget page,
+    or from the best (priciest) for a grail page, so a theme looks different every time it returns.
+    Never a card from another page of the post; cards shown in the last two weeks only if needed."""
     pool = [c for c in cards if _ok(c) and c.rarity.lower() in ART and c.id not in used]
-    if len(pool) < 9:
-        return None
     pool.sort(key=lambda c: (c.price if budget else -c.price))
-    seen, pick = set(), []
-    pool = [c for c in pool if R.has_image(c)] if len(pool) <= 60 else pool
-    for c in pool:                                   # unique names first
-        if c.name not in seen and R.has_image(c):
-            pick.append(c)
-            seen.add(c.name)
+
+    fresh = [c for c in pool if c.id not in avoid]
+    pick: list[Card] = []
+    for cands in (fresh, pool):                  # fresh cards first, recent ones only to fill the page
         if len(pick) == 9:
             break
-    for c in pool:                                   # top up with second copies if needed
-        if len(pick) == 9:
-            break
-        if c not in pick and R.has_image(c):
-            pick.append(c)
-    return pick if len(pick) == 9 else None
+        names = {c.name for c in pick}
+        best: dict[str, Card] = {}
+        for c in cands:                          # the cheapest / priciest version of each Pokémon
+            if c.name not in names:
+                best.setdefault(c.name, c)
+        options = list(best.values())[:30]      # among the 30 cheapest / priciest Pokémon
+        rng.shuffle(options)
+        pick += [c for c in options if R.has_image(c)][:9 - len(pick)]
+    if len(pick) < 9:                            # a one-Pokémon page (Pikachu, Charizard): more versions
+        more = [c for c in fresh[:40] + pool[:40] if c not in pick]
+        rng.shuffle(more)
+        for c in more:
+            if len(pick) == 9:
+                break
+            if c not in pick and R.has_image(c):
+                pick.append(c)
+    return sorted(pick, key=lambda c: -c.price) if len(pick) == 9 else None
 
 
 def _pages(cards: list[Card], rng: random.Random) -> list[tuple[str, str, list[Card]]]:
+    """Every binder theme, shuffled."""
     pages = []
     for title, sub, dex in DEX_THEMES:
         pages.append((title, sub, [c for c in cards if set(c.dex) & set(dex)]))
@@ -169,13 +218,15 @@ def _pages(cards: list[Card], rng: random.Random) -> list[tuple[str, str, list[C
 def binder(cfg: dict, rng: random.Random, recent: list[str], log=print) -> Post:
     cards = tcg.all_cards(log=log)
     pages, used, artists = [], set(), 0
-    for title, sub, pool in _pages(cards, rng):
-        if f"binder:{title}" in recent[-40:]:
-            continue
+    avoid = _avoid(recent)
+    lately = [k for k in recent if k.startswith("binder:")][-54:]    # the pages of the last 6 binder posts
+    themes = _pages(cards, rng)
+    themes.sort(key=lambda t: f"binder:{t[0]}" in lately)               # fresh themes first (stable)
+    for title, sub, pool in themes:
         if title.startswith("ART BY") and artists >= 2:       # keep the post varied
             continue
         budget = rng.random() < 0.5
-        pick = _pick9(pool, rng, budget, used)
+        pick = _pick9(pool, rng, budget, used, avoid)
         if pick:
             used |= {c.id for c in pick}
             artists += title.startswith("ART BY")
@@ -196,7 +247,13 @@ def binder(cfg: dict, rng: random.Random, recent: list[str], log=print) -> Post:
         out.append(S.grid(pick, 3, title, sub, f"PAGE TOTAL: {R.money(total)}", i + 2, n, date,
                           art=max(pick, key=lambda c: c.price)))
     out.append(_promo(cfg, [hero, pages[0][2][0]]))
-    hook = "9 Pokémon binder page ideas for every budget"
+    lo, hi = R.money(sum(c.price for c in pages[0][2])), R.money(sum(c.price for c in pages[-1][2]))
+    hook = _hook(rng, recent, ["9 Pokémon binder page ideas for every budget",
+                               f"Pokémon binder pages from {lo} to {hi}",
+                               "9 themed Pokémon binder pages (with today's prices)",
+                               "Which Pokémon binder page would you build?",
+                               "Pokémon binder ideas: budget to grail",
+                               "9 binder pages every collector needs"])
     caption = ("9 themed binder pages with today's prices, from a "
                f"{R.money(sum(c.price for c in pages[0][2]))} budget page to a "
                f"{R.money(sum(c.price for c in pages[-1][2]))} grail page. Which one would you build? 📒\n\n"
@@ -214,6 +271,10 @@ def watch(cfg: dict, rng: random.Random, recent: list[str], log=print, n: int = 
     pool = [c for c in cards if _ok(c) and c.rarity.lower() in ART and c.price >= 8 and c.trend30 is not None
             and c.cm_avg30 and c.cm_avg30 >= 3 and c.cm_avg1]
     rising = sorted([c for c in pool if c.trend30 > 5], key=lambda c: -c.trend30)
+    avoid = _avoid(recent)
+    fresh = [c for c in rising if c.id not in avoid]
+    if len({c.name for c in fresh}) >= 8:    # enough new climbers: leave out ones shown lately
+        rising = fresh
     seen, pick = set(), []
     for c in rising:
         if c.name not in seen and R.has_image(c):
@@ -234,7 +295,11 @@ def watch(cfg: dict, rng: random.Random, recent: list[str], log=print, n: int = 
                       f"BIGGEST CLIMB: +{pick[0].trend30:.0f}%", total - 1, total, date, art=pick[0],
                       ranks=True))
     out.append(_promo(cfg, pick[:2]))
-    hook = f"{n} Pokémon cards climbing fast right now"
+    hook = _hook(rng, recent, [f"{n} Pokémon cards climbing fast right now",
+                               f"{n} Pokémon cards going up this week",
+                               f"These {n} Pokémon cards are rising fast",
+                               f"{n} Pokémon cards to watch this week",
+                               f"The {n} fastest-climbing Pokémon cards right now"])
     caption = (f"These {n} cards' prices are climbing fastest this week, from real sales data. "
                f"{pick[0].name} is up {pick[0].trend30:.0f}%. Are you buying or holding? 📈 "
                "(Not financial advice.)\n\n" + _tags("#pokemoninvesting", "#pokemoncollector"))

@@ -84,12 +84,29 @@ def sent(posts: list[dict]) -> list[dict]:
     return [p for p in posts if p.get("status") in DONE]
 
 
-def recent_keys(posts: list[dict]) -> list[str]:
+def recent_keys(posts: list[dict], card_posts: int = 28) -> list[str]:
+    """What the formats must not repeat: each post's key and themes, its title, and the cards of the
+    last `card_posts` posts (two weeks at two a day) as "card:<id>"."""
     out = []
-    for p in sent(posts):
+    done = sent(posts)
+    for i, p in enumerate(done):
         out.append(p.get("key", ""))
         out += p.get("themes") or []
+        out.append(f"title:{p.get('title', '')}")
+        if i >= len(done) - card_posts:
+            out += [f"card:{c}" for c in p.get("cards") or []]
     return out
+
+
+def overlap(post, posts: list[dict], window: int = 14) -> float:
+    """Share of this post's cards already shown by the same kind of post in the last week (a
+    card can fairly appear in a top 20 and on a binder page, but not in two binder posts)."""
+    mine = set(post.meta.get("cards") or [])
+    seen = {c for p in sent(posts)[-window:] if p.get("format") == post.format for c in p.get("cards") or []}
+    return len(mine & seen) / len(mine) if mine else 0.0
+
+
+MAX_OVERLAP = 0.35      # a post may reuse at most about a third of its cards from the last two weeks
 
 
 # ---- building ---------------------------------------------------------------------------------
@@ -115,18 +132,32 @@ def format_order(rotation: list[str], done: list[dict], window: int = 20) -> lis
 
 
 def make_post(cfg: dict, posts: list[dict], seed: str, fmt: str | None = None, set_id: str | None = None):
-    """The next format in the rotation (or `fmt`); a format that can't be made today is skipped."""
+    """The format furthest behind in the rotation (or `fmt`); a format that can't be made today is
+    skipped. If a post mostly repeats cards from the same kind of post in the last week, it's
+    made again (3 tries) and the freshest one is used."""
     order = [fmt] if fmt else format_order(cfg["schedule"]["rotation"], sent(posts))
     rng = random.Random(seed)
+    recent = recent_keys(posts)
     last = None
     for name in dict.fromkeys(order):
-        try:
-            log(f"Making a '{name}' post...")
-            kw = {"set_id": set_id} if name == "top20" and set_id else {}
-            return formats.FORMATS[name](cfg, rng, recent_keys(posts), log=log, **kw)
-        except RuntimeError as e:
-            log(f"  can't make '{name}' today: {e}")
-            last = e
+        kw = {"set_id": set_id} if name == "top20" and set_id else {}
+        best = None
+        for attempt in range(3):
+            try:
+                log(f"Making a '{name}' post..." + (f" (try {attempt + 1})" if attempt else ""))
+                post = formats.FORMATS[name](cfg, rng, recent, log=log, **kw)
+            except RuntimeError as e:
+                log(f"  can't make '{name}' today: {e}")
+                last = e
+                break
+            share = overlap(post, posts)
+            if best is None or share < best[0]:
+                best = (share, post)
+            if share <= MAX_OVERLAP:
+                break
+            log(f"  {share:.0%} of its cards were in this week's '{name}' post; making it again")
+        if best:
+            return best[1]
     raise RuntimeError(f"No format could be made: {last}")
 
 
@@ -180,7 +211,7 @@ def cmd_build(args, cfg) -> int:
         entry = {"date": today.isoformat(), "slot": i, "name": name, "format": post.format,
                  "title": post.title[:90], "caption": post.caption, "slides": urls,
                  "key": post.meta.get("key"), "themes": post.meta.get("themes") or [],
-                 "extra": i is None}
+                 "cards": post.meta.get("cards") or [], "extra": i is None}
         if i is not None:
             entry["send_at"] = at(i).astimezone(timezone.utc).isoformat()
         built.append(entry)

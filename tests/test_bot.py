@@ -85,3 +85,19 @@ def test_format_order_counts_test_drafts_and_never_repeats():
         done.append({"format": nxt})
         seq.append(nxt)
     assert seq.count("binder") == seq.count("top20") == 10 and seq.count("watch") == 5
+
+
+def test_overlap_only_counts_same_format_posts():
+    from spark.__main__ import overlap
+    from spark.formats import Post
+    post = Post("binder", "t", "c", [], {"cards": ["a", "b", "c", "d"]})
+    posts = [{"status": "SEND_TO_USER_INBOX", "format": "top20", "cards": ["a", "b", "c", "d"]},
+             {"status": "SEND_TO_USER_INBOX", "format": "binder", "cards": ["a"]}]
+    assert overlap(post, posts) == 0.25
+
+
+def test_hook_avoids_recent_titles():
+    import random
+    from spark.formats import _hook
+    recent = ["title:A", "title:B"]
+    assert {_hook(random.Random(i), recent, ["A", "B", "C"]) for i in range(20)} == {"C"}
