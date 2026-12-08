@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       format:
-        description: "Only this format (top20, binder or watch); empty = the rotation"
+        description: "Only this format (watch, dip, snapshot, newset, cheapsir, sets, overlooked, top20, binder); empty = the rotation"
         type: string
         default: ""
       preview:

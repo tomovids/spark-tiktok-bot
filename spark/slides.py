@@ -135,6 +135,51 @@ def grid(cards: list[Card], cols: int, title: str, subtitle: str, total_label: s
     return c
 
 
+def set_rank(cards: list[Card], rank: int, value: float, value_label: str, index: int, total: int,
+             date: str) -> Image.Image:
+    """One set in a ranking of sets: #rank, its logo, what its top cards are worth, its three best
+    cards fanned out with their prices, and its chase card."""
+    top = cards[0]
+    c = R.backdrop(R.card_image(top), blur=30, darkness=170)
+    R.header(c, index, total)
+    d = ImageDraw.Draw(c)
+    R.text(d, (W // 2, 320), f"#{rank}", 150, 900, fill=LIME if rank <= 3 else WHITE, anchor="mm")
+    lg = set_logo(top, 520)
+    y = 410
+    if lg is not None and lg.height < 230:
+        c.alpha_composite(lg, ((W - lg.width) // 2, y))
+        y += lg.height + 20
+    else:
+        R.text(d, (W // 2, y + 45), top.set_name, 70, 800, fill=WHITE, anchor="mm", max_width=900)
+        y += 110
+    d = ImageDraw.Draw(c)
+    R.text(d, (W // 2, y + 20), value_label, 28, 700, fill=LILAC, anchor="mm", spacing=2)
+    R.text(d, (W // 2, y + 92), R.money(value), 104, 900, fill=LIME, anchor="mm")
+    fy = y + 190
+    imgs = [R.card_image(x) for x in cards[:3]]
+    spots = [(390, fy, 300, 0), (95, fy + 70, 270, 9), (715, fy + 70, 270, -9)]
+    for (x, yy, w, ang), im in sorted(zip(spots, imgs), key=lambda t: t[0][3] == 0):
+        R.paste_card(c, im, x, yy, w, angle=ang, glow_color=LIME if ang == 0 else VIOLET)
+    d = ImageDraw.Draw(c)
+    for (x, yy, w, ang), card in zip(spots, cards[:3]):
+        R.pill(d, x + w // 2, fy + 470 if ang == 0 else fy + 520, R.money(card.price), size=28,
+               fill=INK if ang else LIME, color=WHITE if ang else INK, pad=(18, 8),
+               outline=(*LILAC, 150) if ang else None)
+    R.panel(c, (70, 1420, 1010, 1560))
+    d = ImageDraw.Draw(c)
+    R.text(d, (110, 1462), "CHASE CARD", 23, 600, fill=LILAC)
+    R.text(d, (110, 1515), f"{top.name} · {R.money(top.price)}", 44, 800, fill=WHITE, anchor="lm", max_width=560)
+    rel = top.release[:7] if top.release else ""
+    if rel:
+        from datetime import date as _d
+        y_, m_ = rel.split("-")
+        R.text(d, (730, 1462), "RELEASED", 23, 600, fill=LILAC)
+        R.text(d, (730, 1515), _d(int(y_), int(m_), 1).strftime("%b %Y"), 44, 800, fill=WHITE, anchor="lm")
+        d.line((700, 1455, 700, 1540), fill=(*LILAC, 60), width=2)
+    R.footer(c, f"TCGplayer market prices · {date}", y=1598)
+    return c
+
+
 # ---- the app promo (always the last slide) -----------------------------------------------------
 
 def promo(lines: list[str], features: list[str], cta: str, cards: list[Card],

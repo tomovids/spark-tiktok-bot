@@ -1,8 +1,9 @@
 """Spark TikTok slideshow bot.
 
-    python -m spark sample [--format top20|binder|watch] [--set me05]   build one post into out/sample
+    python -m spark sample [--format F] [--set me05]                       build one post into out/sample
     python -m spark build [--force] [--again] [--format F]               build the drafts that are due
     python -m spark send                                                 send them to the TikTok inbox
+    python -m spark stats                                                read views; the format mix follows them
     python -m spark authorize | newkey | status
 
 Completely separate from the Measy bot: its own repo, TikTok account, login and schedule.
@@ -22,7 +23,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import formats, notify, tokens
+from . import formats, notify, stats, tokens
 from . import render as R
 from .tiktok import POSTED, SENT, TikTok, TikTokError, wait_for_urls
 
@@ -111,11 +112,13 @@ MAX_OVERLAP = 0.35      # a post may reuse at most about a third of its cards fr
 
 # ---- building ---------------------------------------------------------------------------------
 
-def format_order(rotation: list[str], done: list[dict], window: int = 20) -> list[str]:
+def format_order(rotation: list[str], done: list[dict], window: int = 20,
+                 weights: dict[str, float] | None = None) -> list[str]:
     """Formats best-first. Every sent post counts (test drafts too): the format furthest behind its
-    share of the rotation goes first, ties go to the one used least recently, and the format of the
-    last post goes last so the account never gets the same kind twice in a row."""
-    names = list(dict.fromkeys(rotation))
+    share goes first (its share of the rotation, scaled by how well its posts do on the account:
+    stats.py), ties go to the one used least recently, and the format of the last post goes last so
+    the account never gets the same kind twice in a row."""
+    share = stats.shares(rotation, weights or {})
     recent = [p.get("format") for p in done][-window:]
     total = len(recent) + 1
 
@@ -123,9 +126,9 @@ def format_order(rotation: list[str], done: list[dict], window: int = 20) -> lis
         return max((i for i, f in enumerate(recent) if f == n), default=-1)
 
     def behind(n: str) -> float:
-        return rotation.count(n) / len(rotation) * total - recent.count(n)
+        return share[n] * total - recent.count(n)
 
-    order = sorted(names, key=lambda n: (-behind(n), last_used(n)))
+    order = sorted(share, key=lambda n: (-behind(n), last_used(n)))
     if recent and len(order) > 1 and order[0] == recent[-1]:
         order.append(order.pop(0))
     return order
@@ -135,7 +138,10 @@ def make_post(cfg: dict, posts: list[dict], seed: str, fmt: str | None = None, s
     """The format furthest behind in the rotation (or `fmt`); a format that can't be made today is
     skipped. If a post mostly repeats cards from the same kind of post in the last week, it's
     made again (3 tries) and the freshest one is used."""
-    order = [fmt] if fmt else format_order(cfg["schedule"]["rotation"], sent(posts))
+    weights = stats.format_weights(stats.load())
+    if weights and not fmt:
+        log("Format results so far: " + ", ".join(f"{k} x{v:.2f}" for k, v in sorted(weights.items())))
+    order = [fmt] if fmt else format_order(cfg["schedule"]["rotation"], sent(posts), weights=weights)
     rng = random.Random(seed)
     recent = recent_keys(posts)
     last = None
@@ -282,6 +288,25 @@ def cmd_send(args, cfg) -> int:
 
 # ---- setup ------------------------------------------------------------------------------------
 
+def cmd_stats(args, cfg) -> int:
+    """Reads the account's posts and their views, matches them to the drafts, saves state/stats.json
+    and prints how each format is doing (the format mix follows it)."""
+    key = secret("TOKEN_KEY")
+    tt = TikTok(secret("TIKTOK_CLIENT_KEY"), secret("TIKTOK_CLIENT_SECRET"))
+    login = tt.refresh(tokens.load(key))
+    tokens.save(login, key)
+    account = tt.account_stats(login["access_token"])
+    videos = tt.videos(login["access_token"])
+    st = stats.update(stats.load(), account, videos, load_history())
+    stats.save(st)
+    matched = sum(1 for v in st["videos"].values() if v.get("format"))
+    log(f"{len(videos)} public posts, {matched} matched to drafts. "
+        f"Followers: {account.get('follower_count')}, likes: {account.get('likes_count')}.")
+    log("")
+    log(stats.report(st, cfg["schedule"]["rotation"]))
+    return 0
+
+
 def cmd_authorize(args, cfg) -> int:
     t = cfg["tiktok"]
     key = secret("TOKEN_KEY")
@@ -369,6 +394,7 @@ def main(argv=None) -> int:
     b.add_argument("--preview", action="store_true", help="build even without a TikTok login")
     b.add_argument("--format", choices=list(formats.FORMATS))
     sub.add_parser("send")
+    sub.add_parser("stats")
     sub.add_parser("authorize")
     cn = sub.add_parser("connect")
     cn.add_argument("--code", required=True)
@@ -381,7 +407,7 @@ def main(argv=None) -> int:
         log(tokens.new_key())
         return 0
     return {"sample": cmd_sample, "build": cmd_build, "send": cmd_send, "authorize": cmd_authorize,
-            "connect": cmd_connect,
+            "connect": cmd_connect, "stats": cmd_stats,
             "status": cmd_status}[args.cmd](args, cfg)
 
 

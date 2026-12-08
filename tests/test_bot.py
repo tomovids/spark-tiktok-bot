@@ -101,3 +101,35 @@ def test_hook_avoids_recent_titles():
     from spark.formats import _hook
     recent = ["title:A", "title:B"]
     assert {_hook(random.Random(i), recent, ["A", "B", "C"]) for i in range(20)} == {"C"}
+
+
+def test_stats_match_and_weights():
+    from datetime import datetime, timezone
+    from spark import stats
+    posts = [{"status": "SEND_TO_USER_INBOX", "name": f"d{i}", "title": t, "format": f,
+              "caption": "x", "sent_at": "2026-12-01T10:00:00+00:00"}
+             for i, (t, f) in enumerate([("10 Pokémon cards dropping in price right now", "dip"),
+                                         ("9 Pokémon binder page ideas for every budget", "binder")])]
+    now = datetime(2026, 12, 10, tzinfo=timezone.utc)
+    vids = [{"id": 1, "create_time": int(datetime(2026, 12, 1, 11, tzinfo=timezone.utc).timestamp()), "title": "10 Pokémon cards dropping in price right now 📉",
+             "view_count": 9000}, {"id": 2, "create_time": int(datetime(2026, 12, 1, 12, tzinfo=timezone.utc).timestamp()),
+             "title": "9 Pokémon binder page ideas for every budget", "view_count": 1000}]
+    st = stats.update({}, {}, vids, posts, now=now)
+    assert {v["format"] for v in st["videos"].values()} == {"dip", "binder"}
+    assert stats.format_weights(st) == {}                     # one post each: still testing
+    sh = stats.shares(["dip", "binder"], {"dip": 2.0, "binder": 0.5})
+    assert sh["dip"] > 0.75 and sh["binder"] >= stats.MIN_SHARE
+
+
+def test_every_format_is_in_the_rotation():
+    import tomllib
+    from spark import formats
+    rot = tomllib.load(open("config.toml", "rb"))["schedule"]["rotation"]
+    assert set(rot) == set(formats.FORMATS)
+
+
+def test_posts_since_counts_posts_after_the_key():
+    from spark.formats import _posts_since
+    recent = ["sets", "title:a", "watch", "title:b", "dip", "title:c"]
+    assert _posts_since(recent, "sets") == 3 and _posts_since(recent, "dip") == 1
+    assert _posts_since(recent, "binder") > 1000
