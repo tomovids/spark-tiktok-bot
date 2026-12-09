@@ -363,6 +363,48 @@
    "sent_at": "2026-12-08T18:00:00+00:00",
    "publish_id": "p_inbox_url~v2.7716994533788207126",
    "status": "SEND_TO_USER_INBOX"
+  },
+  {
+   "date": "2026-12-09",
+   "slot": 0,
+   "name": "2026-12-09-1",
+   "format": "dip",
+   "title": "Pokémon cards on sale: 10 biggest price drops",
+   "caption": "These 10 cards' sale prices fell the most this week, from real sales data. Seismitoad is down 42%. Buying the dip or waiting? 📉 (Not financial advice.)\n\n#pokemon #pokemoncards #pokemontcg #pokemoninvesting #pokemonmarket #spark",
+   "key": "dip",
+   "themes": [],
+   "cards": [
+    "sv10.5b-105",
+    "sv08.5-162",
+    "sv08.5-179",
+    "sv06.5-066",
+    "sv03-202",
+    "me02-125",
+    "sv10.5b-151",
+    "sv10.5w-166",
+    "sv04.5-117",
+    "sv10.5b-152"
+   ],
+   "extra": false,
+   "send_at": "2026-12-09T12:00:00+00:00",
+   "urls": [
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/01.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/02.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/03.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/04.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/05.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/06.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/07.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/08.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/09.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/10.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/11.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/12.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-09-1/13.jpg"
+   ],
+   "sent_at": "2026-12-09T12:00:00+00:00",
+   "publish_id": "p_inbox_url~v2.7717272838880741398",
+   "status": "SEND_TO_USER_INBOX"
   }
  ]
 }
