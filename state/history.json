@@ -744,6 +744,48 @@
    "sent_at": "2026-12-12T12:00:00+00:00",
    "publish_id": "p_inbox_url~v2.7718386095604680726",
    "status": "SEND_TO_USER_INBOX"
+  },
+  {
+   "date": "2026-12-12",
+   "slot": 1,
+   "name": "2026-12-12-2",
+   "format": "dip",
+   "title": "10 Pokémon cards falling fast this week",
+   "caption": "These 10 cards' sale prices fell the most this week, from real sales data. Drowzee is down 29%. Buying the dip or waiting? 📉 (Not financial advice.)\n\n#pokemon #pokemoncards #pokemontcg #pokemoninvesting #pokemonmarket #spark",
+   "key": "dip",
+   "themes": [],
+   "cards": [
+    "sv01-210",
+    "sv02-194",
+    "sv02-212",
+    "sv08.5-157",
+    "sv08-219",
+    "sv04-186",
+    "sv08.5-147",
+    "sv08-240",
+    "sv08.5-149",
+    "sv04.5-109"
+   ],
+   "extra": false,
+   "send_at": "2026-12-12T18:00:00+00:00",
+   "urls": [
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/01.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/02.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/03.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/04.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/05.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/06.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/07.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/08.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/09.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/10.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/11.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/12.jpg",
+    "https://tomovids.github.io/spark-tiktok-bot/p/2026-12-12-2/13.jpg"
+   ],
+   "sent_at": "2026-12-12T18:00:00+00:00",
+   "publish_id": "p_inbox_url~v2.7718478867778897942",
+   "status": "SEND_TO_USER_INBOX"
   }
  ]
 }
